@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Recommendation System</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f5f8;
+    color: #182033;
+}
+
+.container {
+    width: min(900px, 92%);
+    margin: 45px auto;
+}
+
+.hero {
+    background: #18122b;
+    color: white;
+    padding: 38px;
+    border-radius: 20px 20px 0 0;
+}
+
+.hero h1 {
+    margin: 0 0 10px;
+    font-size: 32px;
+}
+
+.hero p {
+    margin: 0;
+    color: #c9c3d8;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.08);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.search-row {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #ccd2dc;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+button {
+    padding: 14px 22px;
+    border: 0;
+    border-radius: 10px;
+    background: #5b3cc4;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #482eaa;
+}
+
+.examples {
+    margin-top: 12px;
+    color: #687386;
+    font-size: 13px;
+}
+
+.examples span {
+    display: inline-block;
+    margin: 4px 5px 0 0;
+    padding: 6px 9px;
+    background: #f0edf9;
+    color: #4b329f;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.message {
+    margin-top: 25px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #fff3f3;
+    color: #a12a2a;
+}
+
+.selected {
+    margin-top: 28px;
+    padding: 18px;
+    background: #f5f3fb;
+    border-radius: 12px;
+}
+
+.selected h2 {
+    margin: 0 0 7px;
+    font-size: 21px;
+}
+
+.selected p {
+    margin: 5px 0;
+    color: #667085;
+}
+
+.section-title {
+    margin: 28px 0 15px;
+    font-size: 21px;
+}
+
+.movie {
+    padding: 18px;
+    margin-bottom: 12px;
+    border: 1px solid #e3e6ec;
+    border-radius: 12px;
+    background: white;
+}
+
+.movie-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.genres {
+    color: #687386;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    background: #f1f3f6;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.footer {
+    margin-top: 22px;
+    text-align: center;
+    color: #7b8494;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    .search-row { flex-direction: column; }
+    .hero h1 { font-size: 26px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="hero">
+        <h1>🎬 Movie Recommendation System</h1>
+        <p>Find movies similar to your favorite movie using K-Means clustering.</p>
+    </div>
+
+    <div class="card">
+
+        <form method="POST">
+            <label for="movie">Enter a movie title</label>
+
+            <div class="search-row">
+                <input
+                    id="movie"
+                    name="movie"
+                    type="text"
+                    placeholder="e.g. Toy Story"
+                    value="{{ query }}"
+                    required
+                >
+                <button type="submit">Recommend</button>
+            </div>
+
+            <div class="examples">
+                Try:
+                {% for example in examples %}
+                <span onclick="document.getElementById('movie').value='{{ example }}'">
+                    {{ example }}
+                </span>
+                {% endfor %}
+            </div>
+        </form>
+
+        {% if query and not selected_movie %}
+        <div class="message">
+            Movie not found. Try another title such as <strong>Toy Story</strong>.
+        </div>
+        {% endif %}
+
+        {% if selected_movie %}
+        <div class="selected">
+            <h2>Selected: {{ selected_movie.title }}</h2>
+            <p>{{ selected_movie.genres }}</p>
+            <p>
+                ⭐ {{ "%.2f"|format(selected_movie.Average_Rating) }}
+                &nbsp; • &nbsp;
+                {{ selected_movie.Rating_Count|int }} ratings
+            </p>
+        </div>
+
+        <h2 class="section-title">Recommended Movies</h2>
+
+        {% for movie in recommendations %}
+        <div class="movie">
+            <div class="movie-title">🎬 {{ movie.title }}</div>
+            <div class="genres">{{ movie.genres }}</div>
+            <div class="badges">
+                <div class="badge">⭐ {{ "%.2f"|format(movie.Average_Rating) }}</div>
+                <div class="badge">👥 {{ movie.Rating_Count|int }} ratings</div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="footer">
+            K-Means • 5 clusters • {{ movie_count }} movies in the dataset
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
